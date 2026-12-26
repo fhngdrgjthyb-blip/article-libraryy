@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Article Library</title>
+  <style>
+    :root {
+      --bg-cream: #f5ede2; --bg-sand: #eadbc8; --bg-terracotta: #c88d73;
+      --bg-amber: #dfb485; --ink-primary: #241d19; --ink-secondary: #584a42;
+      --ink-muted: #76665d; --glass-bg: rgba(255,250,244,.62);
+      --glass-bg-strong: rgba(255,252,248,.84); --glass-border: rgba(255,255,255,.72);
+      --glass-hairline: rgba(66,46,36,.14); --accent-terracotta: #a75c40;
+      --accent-amber: #b37338; --shadow-soft: 0 18px 44px rgba(58,37,26,.10);
+      --shadow-card: 0 10px 28px rgba(58,37,26,.08); --radius-xl: 28px;
+      --radius-lg: 20px; --radius-md: 14px; --radius-pill: 999px;
+      --font-serif: "Iowan Old Style","Palatino Linotype","Book Antiqua",Georgia,serif;
+      --font-sans: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    }
+    *,*::before,*::after{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;min-height:100vh;font-family:var(--font-sans);color:var(--ink-primary);
+      background:radial-gradient(circle at 12% 10%,rgba(235,198,158,.75),transparent 45%),
+      radial-gradient(circle at 88% 18%,rgba(206,139,111,.42),transparent 48%),
+      radial-gradient(circle at 75% 86%,rgba(226,185,136,.58),transparent 52%),
+      linear-gradient(155deg,var(--bg-cream) 0%,var(--bg-sand) 52%,#e3ccb4 100%);
+      overflow-x:hidden;line-height:1.65;-webkit-font-smoothing:antialiased}
+    .ambient-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+    .bokeh{position:absolute;border-radius:50%;filter:blur(56px);opacity:.44;will-change:transform}
+    .bokeh--one{width:440px;height:440px;top:-90px;left:-80px;background:radial-gradient(circle,rgba(242,205,161,.9),rgba(200,141,115,.15));animation:driftA 26s ease-in-out infinite alternate}
+    .bokeh--two{width:520px;height:520px;top:22%;right:-140px;background:radial-gradient(circle,rgba(200,141,115,.52),rgba(223,180,133,.08));animation:driftB 32s ease-in-out infinite alternate}
+    .bokeh--three{width:380px;height:380px;bottom:-110px;left:24%;background:radial-gradient(circle,rgba(228,186,132,.65),rgba(245,237,226,0));animation:driftC 29s ease-in-out infinite alternate}
+    @keyframes driftA{0%{transform:translate(0,0) scale(1)}100%{transform:translate(65px,48px) scale(1.08)}}
+    @keyframes driftB{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-70px,55px) scale(.95)}}
+    @keyframes driftC{0%{transform:translate(0,0) scale(1)}100%{transform:translate(55px,-45px) scale(1.06)}}
+    @media(prefers-reduced-motion:reduce){.bokeh{animation:none}*{transition-duration:.01ms!important}}
+    .page-shell{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:28px 22px 84px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:34px;flex-wrap:wrap}
+    .brand-badge{display:inline-flex;align-items:center;gap:12px;padding:8px 16px 8px 10px;border-radius:var(--radius-pill);background:var(--glass-bg);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--glass-border);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),var(--shadow-card);color:var(--ink-primary);text-decoration:none;font-size:.9rem;font-weight:600;letter-spacing:.01em}
+    .glass-icon{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,rgba(255,255,255,.85),rgba(200,141,115,.25));border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 2px rgba(255,255,255,.9);color:var(--accent-terracotta);flex-shrink:0}
+    .glass-icon svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .lang-switcher{display:inline-flex;align-items:center;padding:4px;border-radius:var(--radius-pill);background:var(--glass-bg);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--glass-border);box-shadow:inset 0 1px 0 rgba(255,255,255,.78),var(--shadow-card)}
+    .lang-btn{appearance:none;border:0;background:transparent;color:var(--ink-secondary);font-family:var(--font-sans);font-size:.84rem;font-weight:600;letter-spacing:.06em;padding:7px 14px;border-radius:var(--radius-pill);cursor:pointer;transition:background 220ms ease,color 220ms ease,box-shadow 220ms ease}
+    .lang-btn[aria-pressed=true]{background:linear-gradient(135deg,rgba(255,253,250,.95),rgba(235,206,176,.72));color:var(--ink-primary);box-shadow:0 2px 10px rgba(58,37,26,.12),inset 0 1px 0 #fff}
+    .lang-btn:focus-visible,.nav-pill:focus-visible,.article-card:focus-visible,.close-btn:focus-visible,.back-link:focus-visible{outline:2px solid var(--accent-terracotta);outline-offset:3px}
+    .hero{position:relative;isolation:isolate;overflow:hidden;margin-bottom:34px;padding:36px 34px;border-radius:var(--radius-xl);background:linear-gradient(118deg,rgba(255,253,249,.86) 0%,rgba(246,232,216,.72) 48%,rgba(224,198,177,.66) 100%);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.86);box-shadow:0 24px 58px rgba(70,46,32,.13),inset 0 1px 0 rgba(255,255,255,.96)}
+    .hero::before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse at 82% 16%,rgba(255,255,255,.72),transparent 34%),radial-gradient(ellipse at 8% 100%,rgba(185,126,91,.13),transparent 42%),linear-gradient(135deg,transparent 35%,rgba(255,255,255,.2) 58%,transparent 78%);pointer-events:none}
+    .hero::after{content:"";position:absolute;z-index:-1;right:-55px;top:-95px;width:310px;height:310px;border:1px solid rgba(150,105,79,.12);border-radius:50%;box-shadow:0 0 0 22px rgba(255,255,255,.07),0 0 0 48px rgba(150,105,79,.035);pointer-events:none}
+    .hero-monogram{position:absolute;right:28px;bottom:18px;font-family:var(--font-serif);font-size:clamp(2rem,5vw,3.6rem);font-weight:700;letter-spacing:-.09em;line-height:1;color:rgba(119,78,57,.19);text-shadow:0 1px 0 rgba(255,255,255,.7);user-select:none;pointer-events:none}
+    .mirror-frame{position:relative;display:inline-block;padding:14px 28px;border-radius:20px;background:linear-gradient(125deg,rgba(255,255,255,.76) 0%,rgba(255,245,234,.34) 24%,rgba(213,185,165,.56) 46%,rgba(255,255,255,.86) 54%,rgba(179,145,128,.36) 76%,rgba(255,250,243,.78) 100%);box-shadow:0 10px 26px rgba(64,41,29,.12),inset 0 1.5px 1px rgba(255,255,255,.96),inset 0 -1.5px 2px rgba(96,67,52,.25);margin-bottom:18px}
+    .mirror-frame::before{content:"";position:absolute;inset:3px;border-radius:17px;border:1px solid rgba(255,255,255,.68);background:linear-gradient(180deg,rgba(255,252,247,.64),rgba(244,231,217,.42));pointer-events:none}
+    .mirror-title{position:relative;margin:0;font-family:var(--font-serif);font-size:clamp(2.2rem,5.2vw,3.65rem);font-weight:600;letter-spacing:-.02em;line-height:1.06;background:linear-gradient(135deg,#271d18 0%,#5a3e31 48%,#2a1e18 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .hero-subtitle{margin:0;max-width:62ch;font-size:1.08rem;color:var(--ink-secondary);line-height:1.65}
+    .inspiration-quote{position:relative;margin:-12px 0 28px;padding:22px 28px 20px 62px;border:1px solid rgba(255,255,255,.82);border-radius:20px;background:rgba(255,250,244,.48);backdrop-filter:blur(15px);box-shadow:var(--shadow-card)}
+    .quote-mark{position:absolute;left:22px;top:10px;font-family:Georgia,serif;font-size:3.6rem;line-height:1;color:rgba(167,92,64,.48)}
+    .inspiration-quote blockquote{margin:0;font-family:var(--font-serif);font-size:clamp(1.02rem,2vw,1.25rem);font-style:italic;line-height:1.55;color:var(--ink-primary)}
+    .quote-author{margin-top:9px;text-align:right;font-size:.83rem;font-weight:700;letter-spacing:.04em;color:var(--accent-terracotta)}
+    .category-nav{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px}
+    .nav-pill{appearance:none;display:inline-flex;align-items:center;gap:10px;padding:11px 18px;border-radius:var(--radius-pill);background:var(--glass-bg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--glass-border);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),var(--shadow-card);color:var(--ink-secondary);font-family:var(--font-sans);font-size:.94rem;font-weight:600;cursor:pointer;transition:transform 200ms ease,background 220ms ease,color 220ms ease,border-color 220ms ease}
+    .nav-pill:hover{transform:translateY(-1px);background:var(--glass-bg-strong);color:var(--ink-primary)}
+    .nav-pill[aria-pressed=true]{background:linear-gradient(135deg,rgba(167,92,64,.92),rgba(133,72,49,.95));color:#fffaf5;border-color:rgba(255,240,228,.55);box-shadow:0 10px 24px rgba(128,69,46,.24),inset 0 1px 0 rgba(255,255,255,.35)}
+    .nav-pill .pill-count{font-size:.78rem;padding:2px 8px;border-radius:var(--radius-pill);background:rgba(36,29,25,.08);color:inherit}
+    .nav-pill[aria-pressed=true] .pill-count{background:rgba(255,250,245,.22)}
+    .section-bar{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:18px;padding:0 4px}
+    .section-title{margin:0;font-family:var(--font-serif);font-size:1.5rem;font-weight:600;color:var(--ink-primary)}
+    .section-meta{font-size:.9rem;color:var(--ink-muted)}
+    .articles-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;opacity:1;transition:opacity 220ms ease,transform 220ms ease}
+    .articles-grid.is-switching{opacity:.35;transform:translateY(6px)}
+    @media(max-width:780px){.articles-grid{grid-template-columns:1fr}.hero{padding:26px 22px}.mirror-frame{padding:11px 20px}}
+    .article-card{appearance:none;width:100%;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:16px;padding:26px;border-radius:var(--radius-lg);background:var(--glass-bg);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--glass-border);box-shadow:var(--shadow-card),inset 0 1px 0 rgba(255,255,255,.82);color:var(--ink-primary);cursor:pointer;transition:transform 240ms ease,background 240ms ease,box-shadow 240ms ease}
+    .article-card:hover{transform:translateY(-3px);background:var(--glass-bg-strong);box-shadow:var(--shadow-soft),inset 0 1px 0 rgba(255,255,255,.95)}
+    .card-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .card-cat{display:inline-flex;align-items:center;gap:8px;font-size:.8rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent-terracotta)}
+    .card-readtime{font-size:.83rem;color:var(--ink-muted);white-space:nowrap}
+    .card-title{margin:0;font-family:var(--font-serif);font-size:1.42rem;line-height:1.25;font-weight:600;color:var(--ink-primary)}
+    .card-summary{margin:0;font-size:.98rem;color:var(--ink-secondary);line-height:1.6}
+    .card-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid var(--glass-hairline);font-size:.85rem;color:var(--ink-muted)}
+    .read-cue{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--accent-terracotta)}
+    .reader-backdrop{position:fixed;inset:0;z-index:40;display:flex;justify-content:flex-end;background:rgba(34,22,16,.36);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:opacity 240ms ease,visibility 240ms ease}
+    .reader-backdrop.is-open{opacity:1;visibility:visible}
+    .reader-panel{width:min(760px,100vw);height:100vh;overflow-y:auto;padding:32px clamp(22px,5vw,52px) 72px;background:linear-gradient(180deg,rgba(255,251,246,.96),rgba(246,234,220,.97));backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);border-left:1px solid rgba(255,255,255,.85);box-shadow:-20px 0 60px rgba(38,22,15,.22);transform:translateX(36px);transition:transform 280ms cubic-bezier(.22,1,.36,1)}
+    .reader-backdrop.is-open .reader-panel{transform:translateX(0)}
+    .reader-admin-actions{display:flex;gap:8px;align-items:center;margin-left:auto}.reader-admin-actions button{border:1px solid var(--glass-hairline);border-radius:999px;padding:9px 13px;background:rgba(255,255,255,.72);color:var(--ink-primary);font:inherit;font-size:.88rem;cursor:pointer}.reader-admin-actions .danger{color:#9b3d32;border-color:rgba(155,61,50,.25)}
+    .reader-toolbar{position:sticky;top:-32px;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;margin-bottom:20px;background:linear-gradient(180deg,rgba(255,251,246,.95) 72%,rgba(255,251,246,0))}
+    .back-link,.close-btn{appearance:none;display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:var(--radius-pill);border:1px solid var(--glass-hairline);background:rgba(255,255,255,.78);color:var(--ink-primary);font-family:var(--font-sans);font-size:.9rem;font-weight:600;cursor:pointer;transition:background 180ms ease}
+    .back-link:hover,.close-btn:hover{background:#fff}
+    .reader-kicker{font-size:.82rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-terracotta);margin-bottom:10px}
+    .reader-title{margin:0 0 14px;font-family:var(--font-serif);font-size:clamp(1.85rem,4vw,2.55rem);line-height:1.16;font-weight:600;color:var(--ink-primary)}
+    .reader-meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.92rem;color:var(--ink-muted);padding-bottom:18px;margin-bottom:22px;border-bottom:1px solid var(--glass-hairline)}
+    .reader-lead{font-family:var(--font-serif);font-size:1.2rem;line-height:1.62;color:var(--ink-primary);margin:0 0 24px}
+    .editor-note{padding:16px 20px;border-radius:var(--radius-md);background:rgba(200,141,115,.14);border-left:3px solid var(--accent-terracotta);margin-bottom:28px;font-size:.95rem;color:var(--ink-secondary)}
+    .editor-note strong{color:var(--ink-primary)}
+    .reader-body p{margin:0 0 20px;font-size:1.07rem;line-height:1.82;color:var(--ink-primary)}
+    .footer-note{margin-top:44px;padding:18px 22px;border-radius:var(--radius-lg);background:var(--glass-bg);backdrop-filter:blur(16px);border:1px solid var(--glass-border);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;font-size:.88rem;color:var(--ink-muted)}
+
+    .upload-studio{margin:34px 0 28px;padding:26px;border-radius:var(--radius-xl);background:var(--glass-bg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-border);box-shadow:var(--shadow-soft),inset 0 1px 0 rgba(255,255,255,.85)}
+    .upload-studio h2{font:600 1.55rem var(--font-serif);margin:0 0 6px}.upload-studio p{margin:0 0 16px;color:var(--ink-secondary)}
+    .upload-controls{display:grid;grid-template-columns:1fr 190px;gap:12px;margin-bottom:12px}
+    .upload-studio input[type=text],.upload-studio select,.upload-studio textarea{width:100%;border:1px solid var(--glass-hairline);border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.65);color:var(--ink-primary);font:inherit}
+    .upload-studio textarea{min-height:150px;resize:vertical;line-height:1.6;margin-top:12px}
+    .upload-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+    .upload-btn{display:inline-flex;align-items:center;justify-content:center;padding:11px 17px;border:1px solid rgba(255,255,255,.8);border-radius:var(--radius-pill);background:linear-gradient(135deg,#a75c40,#854831);color:#fffaf5;font-weight:650;cursor:pointer;box-shadow:0 8px 20px rgba(128,69,46,.18)}
+    .upload-btn.secondary{background:rgba(255,255,255,.65);color:var(--ink-secondary);box-shadow:none}
+    .upload-status{font-size:.88rem;color:var(--ink-muted);margin-top:10px;min-height:1.4em}
+    .image-preview{display:none;max-width:150px;max-height:150px;object-fit:contain;border-radius:12px;margin-top:12px;border:1px solid var(--glass-hairline)}
+    .gallery-preview{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.gallery-thumb{width:104px;height:104px;object-fit:cover;border-radius:12px;border:1px solid var(--glass-hairline)}
+    .reader-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:24px 0}.reader-gallery img{width:100%;max-height:420px;object-fit:contain;border-radius:14px;background:rgba(255,255,255,.55);border:1px solid var(--glass-hairline)}
+    @media(max-width:620px){.upload-controls{grid-template-columns:1fr}}
+
+    .admin-panel{margin:0 0 24px;padding:20px 22px;border-radius:var(--radius-lg);background:var(--glass-bg);backdrop-filter:blur(18px);border:1px solid var(--glass-border);box-shadow:var(--shadow-card)}
+    .admin-panel h2{margin:0 0 8px;font-family:var(--font-serif);font-size:1.25rem}
+    .admin-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+    .admin-row input{min-width:0;flex:1;padding:12px 14px;border:1px solid var(--glass-hairline);border-radius:12px;background:rgba(255,255,255,.72);font:inherit;color:var(--ink-primary)}
+    .admin-row button{padding:12px 18px;border:0;border-radius:999px;background:linear-gradient(135deg,#a75c40,#854831);color:white;font:600 .92rem var(--font-sans);cursor:pointer}
+    .admin-status{font-size:.88rem;color:var(--ink-muted);margin-top:9px;min-height:1.4em}
+    .admin-panel[hidden],.upload-studio[hidden]{display:none!important}
+
+
+    /* Article Library 2.2 — larger shooting stars, reading-time filter and inspiration quote */
+    :root{--font-serif: "Iowan Old Style","Palatino Linotype",Georgia,serif;--font-sans:Inter,"Segoe UI",Roboto,Arial,sans-serif}
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+    #cometCanvas{position:absolute;inset:0;width:100%;height:100%;opacity:.78}
+    .ambient-layer{z-index:0}
+    .page-shell{max-width:1200px;padding-top:24px}
+    .mirror-title{letter-spacing:-.035em}
+    .library-tools{display:grid;grid-template-columns:minmax(180px,1fr) auto auto auto;gap:10px;margin:0 0 18px;align-items:center}
+    .search-wrap{min-width:0;display:flex;align-items:center;gap:10px;padding:0 16px;min-height:48px;border-radius:15px;background:rgba(255,251,246,.78);border:1px solid rgba(255,255,255,.85);box-shadow:var(--shadow-card);color:var(--accent-terracotta);font-size:1.35rem}
+    .search-wrap input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--ink-primary);font:500 .94rem var(--font-sans)}
+    .search-wrap input::placeholder{color:#89796e}
+    .sort-select,.favorites-toggle{min-height:48px;padding:0 15px;border:1px solid rgba(255,255,255,.85);border-radius:15px;background:rgba(255,251,246,.78);box-shadow:var(--shadow-card);color:var(--ink-secondary);font:600 .88rem var(--font-sans)}
+    .favorites-toggle{cursor:pointer}.favorites-toggle[aria-pressed=true]{background:#8f573f;color:#fff;border-color:#8f573f}
+    .article-card{padding:0;overflow:hidden;gap:0;position:relative;text-decoration:none;min-height:100%;}
+    .card-cover{height:190px;position:relative;overflow:hidden;background:linear-gradient(135deg,#b9a18b,#705b50 52%,#d9c4a9);background-size:cover;background-position:center}
+    .card-cover:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(27,20,16,.02),rgba(27,20,16,.35))}
+    .card-cover-label{position:absolute;z-index:1;left:20px;bottom:16px;color:white;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 1px 8px #2b1c16}
+    .card-content{padding:22px 24px 20px;display:flex;flex-direction:column;gap:14px;flex:1}
+    .card-title{font-size:clamp(1.25rem,2.2vw,1.55rem);letter-spacing:-.018em}
+    .card-summary{font-size:.94rem;line-height:1.72}
+    .card-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+    .card-tag{font-size:.72rem;color:#765b4d;background:rgba(167,92,64,.09);border:1px solid rgba(167,92,64,.12);padding:3px 8px;border-radius:999px}
+    .favorite-btn{position:absolute;right:14px;top:14px;z-index:3;width:38px;height:38px;border:1px solid rgba(255,255,255,.7);border-radius:50%;background:rgba(255,250,244,.86);backdrop-filter:blur(10px);color:#81533f;font-size:1.25rem;cursor:pointer;box-shadow:0 4px 14px rgba(30,20,15,.16)}
+    .favorite-btn[aria-pressed=true]{background:#8f573f;color:white}
+    .card-footer{margin-top:auto}
+    .empty-state{grid-column:1/-1;padding:36px 20px;text-align:center;color:var(--ink-muted);border:1px dashed rgba(110,80,60,.25);border-radius:18px;background:rgba(255,250,244,.45)}
+    .reader-cover{width:100%;height:230px;object-fit:cover;border-radius:18px;margin:4px 0 24px;background:#d7c4af}
+    .reader-tags{display:flex;flex-wrap:wrap;gap:7px;margin:-8px 0 20px}
+    .reader-tags span{font-size:.76rem;padding:4px 10px;border-radius:99px;background:rgba(167,92,64,.1);color:#80513b}
+    .admin-panel{margin-top:34px;padding:22px 24px;border-radius:20px;background:rgba(255,250,244,.82);border:1px solid rgba(255,255,255,.82);box-shadow:var(--shadow-card)}
+    .admin-panel h2{font-family:var(--font-serif);font-size:1.3rem;margin:0 0 14px}
+    .footer-note{display:none!important}
+    @media(max-width:760px){.page-shell{padding:16px 14px 54px}.topbar{margin-bottom:20px}.hero{padding:24px 20px}.library-tools{grid-template-columns:1fr 1fr}.search-wrap{grid-column:1/-1}.sort-select,.favorites-toggle{width:100%;min-width:0}.inspiration-quote{padding:20px 18px 18px 48px}.quote-mark{left:14px}.card-cover{height:170px}.card-content{padding:19px}.admin-panel{padding:18px}}
+    @media(max-width:380px){.library-tools{grid-template-columns:1fr}.search-wrap{grid-column:auto}.lang-btn{padding:7px 11px}}
+    @media(prefers-reduced-motion:reduce){#cometCanvas{display:none}.article-card,.articles-grid,.reader-panel{transition:none!important}}
+
+  </style>
+</head>
+<body>
+  <div class="ambient-layer" aria-hidden="true"><canvas id="cometCanvas"></canvas><div class="bokeh bokeh--one"></div><div class="bokeh bokeh--two"></div><div class="bokeh bokeh--three"></div></div>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand-badge" href="#top" id="brandHome"><span class="glass-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg></span><span id="brandTag">Editorial Archive</span></a>
+      <div class="lang-switcher" role="group" aria-label="Language switcher"><button class="lang-btn" type="button" data-lang="en" aria-pressed="true">ENG</button><button class="lang-btn" type="button" data-lang="uk" aria-pressed="false">UA</button></div>
+    </header>
+    <section class="hero" id="top"><div class="mirror-frame"><h1 class="mirror-title">Article Library</h1></div><p class="hero-subtitle" id="heroSubtitle"></p><span class="hero-monogram" aria-hidden="true">AL</span></section>
+    <section class="inspiration-quote" aria-label="Inspirational quote"><span class="quote-mark" aria-hidden="true">“</span><blockquote id="einsteinQuote">Счастливый человек настолько доволен настоящим, что у него нет времени думать о будущем.</blockquote><div class="quote-author" id="quoteAuthor">— Альберт Эйнштейн</div></section>
+    <section class="library-tools" aria-label="Library tools">
+      <label class="search-wrap"><span aria-hidden="true">⌕</span><input id="librarySearch" type="search" placeholder="Search articles, topics and tags…" autocomplete="off" aria-label="Search articles"></label>
+      <select id="sortArticles" class="sort-select" aria-label="Sort articles"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="az">Title A–Z</option></select>
+      <select id="readingLimit" class="sort-select" aria-label="Reading time"><option value="0">Any reading time</option><option value="5">Up to 5 min</option><option value="10">Up to 10 min</option><option value="15">Up to 15 min</option><option value="20">Up to 20 min</option><option value="30">Up to 30 min</option><option value="45">Up to 45 min</option><option value="60">Up to 60 min</option></select>
+      <button id="favoritesOnly" class="favorites-toggle" type="button" aria-pressed="false">☆ Favorites</button>
+    </section>
+    <nav class="category-nav" id="categoryNav" aria-label="Article categories"></nav>
+    <main><div class="section-bar"><h2 class="section-title" id="sectionTitle"></h2><span class="section-meta" id="sectionMeta"></span></div><div class="articles-grid" id="articlesGrid"></div></main>
+
+    <section class="admin-panel" id="adminPanel" aria-label="Administrator access">
+      <h2 id="adminHeading">Administrator access</h2>
+      <div class="admin-row" id="adminLoginFields">
+        <input id="adminEmail" type="email" autocomplete="username" placeholder="Administrator email" aria-label="Administrator email">
+        <input id="adminPassword" type="password" autocomplete="current-password" placeholder="Password" aria-label="Administrator password">
+        <button type="button" id="adminLoginBtn">Sign in</button>
+      </div>
+      <div class="admin-row" id="adminSignedIn" hidden>
+        <span id="adminSignedInLabel">Signed in as administrator</span>
+        <button type="button" id="adminLogoutBtn">Sign out</button>
+      </div>
+      <div class="admin-status" id="adminStatus" role="status" aria-live="polite">Only the library owner can add articles.</div>
+    </section>
+    <section class="upload-studio" id="uploadStudio" aria-labelledby="uploadHeading" hidden>
+      <h2 id="uploadHeading">Add your own article</h2>
+      <p id="uploadIntro">Choose one or more photos from your gallery. The first image will be used for text recognition; all selected images can appear inside your saved article.</p>
+      <div class="upload-controls"><input id="newArticleTitle" type="text" placeholder="Article title" aria-label="Article title"><select id="newArticleCategory" aria-label="Article category"><option value="psychology">Psychology</option><option value="neurobiology">Neurobiology</option><option value="astrophysics">Astrophysics</option><option value="leisure">Leisure Articles</option></select></div>
+      <input id="articleImageInput" type="file" accept="image/*" multiple hidden>
+      <div class="upload-actions"><label class="upload-btn" for="articleImageInput" id="chooseImageLabel">＋ Choose images from gallery</label><button class="upload-btn secondary" type="button" id="saveImageArticle">Save article</button></div>
+      <div class="gallery-preview" id="articleImagePreview" aria-label="Selected article images"></div>
+      <textarea id="recognizedArticleText" placeholder="The text recognized from your image will appear here. You can correct it before saving."></textarea>
+      <div class="upload-status" id="imageUploadStatus" role="status" aria-live="polite"></div>
+    </section>
+    <footer class="footer-note"><span id="footerCopy"></span><span id="footerHint"></span></footer>
+  </div>
+  <div class="reader-backdrop" id="readerBackdrop" role="dialog" aria-modal="true" aria-labelledby="readerTitle">
+    <article class="reader-panel" id="readerPanel"><div class="reader-toolbar"><button class="back-link" type="button" id="readerBackBtn"><span aria-hidden="true">←</span><span id="backLabel">Back</span></button><button class="close-btn" type="button" id="readerCloseBtn" aria-label="Close article"><span id="closeLabel">Close</span><span aria-hidden="true">Esc</span></button></div>
+      <div class="reader-kicker" id="readerCategory"></div><h2 class="reader-title" id="readerTitle"></h2><div class="reader-meta" id="readerMeta"></div><p class="reader-lead" id="readerLead"></p><div class="editor-note" id="readerEditorNote"></div><div class="reader-body" id="readerBody"></div>
+    </article>
+  </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async function(){
+const UI_COPY={
+en:{brandTag:"Editorial Archive",heroSubtitle:"Long-form essays on mind, brain, sky, and unhurried life. Switch categories or read in a quiet side column.",allCategories:"All Essays",sectionMeta:c=>`${c} ${c===1?"article":"articles"}`,readCue:"Read essay",back:"Back to shelf",close:"Close",editorLabel:"Editor's note",readTime:m=>`${m} min read`,footerCopy:"Article Library — bilingual reading room in English and Ukrainian.",footerHint:"Press Esc to close the reader.",uploadHeading:"Add your own article",uploadIntro:"Choose one or more photos from your gallery. The first image will be used for text recognition; all selected images can appear inside your saved article.",chooseImage:"＋ Choose images from gallery",saveArticle:"Save article",titlePlaceholder:"Article title",textPlaceholder:"The text recognized from your image will appear here. You can correct it before saving.",categories:{psychology:"Psychology",neurobiology:"Neurobiology",astrophysics:"Astrophysics",leisure:"Leisure Articles"}},
+uk:{brandTag:"Редакційний архів",heroSubtitle:"Тексти про розум, мозок, небо та неспішне життя. Обирайте розділ або читайте в тихому бічному вікні.",allCategories:"Усі статті",sectionMeta:c=>c===1?"1 стаття":c>=2&&c<=4?`${c} статті`:`${c} статей`,readCue:"Читати текст",back:"До добірки",close:"Закрити",editorLabel:"Нотатка редактора",readTime:m=>`${m} хв читання`,footerCopy:"Article Library — двомовна читальня українською та англійською.",footerHint:"Натисніть Esc, щоб закрити читання.",uploadHeading:"Додайте власну статтю",uploadIntro:"Оберіть одне або кілька фото з галереї. З першого зображення буде розпізнано текст, а всі вибрані зображення можна буде показати в самій статті.",chooseImage:"＋ Обрати фото з галереї",saveArticle:"Зберегти статтю",titlePlaceholder:"Назва статті",textPlaceholder:"Розпізнаний із зображення текст з’явиться тут. Перевірте й відредагуйте його перед збереженням.",categories:{psychology:"Психологія",neurobiology:"Нейробіологія",astrophysics:"Астрофізика",leisure:"Розважальні статті"}}
+};
+const SUPABASE_URL="https://uohcgtzgmcttwuavjkgs.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_eessbw7EFuigRuO0NvL77Q_e5ZYdzIU";
+const supabase = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+let ARTICLES=[];
+try{const saved=JSON.parse(localStorage.getItem("article-library-user-articles")||"[]");if(Array.isArray(saved))ARTICLES=saved;}catch(error){ARTICLES=[];}
+let currentSession=null;
+let editingArticleId=null;
+
+let FAVORITES=new Set();
+try{FAVORITES=new Set(JSON.parse(localStorage.getItem("article-library-favorites")||"[]"));}catch(e){}
+const state={lang:"en",category:"all",activeArticleId:null,lastFocusedCard:null,query:"",sort:"newest",readingLimit:0,favoritesOnly:false};
+const el={brandTag:document.getElementById("brandTag"),heroSubtitle:document.getElementById("heroSubtitle"),categoryNav:document.getElementById("categoryNav"),sectionTitle:document.getElementById("sectionTitle"),sectionMeta:document.getElementById("sectionMeta"),articlesGrid:document.getElementById("articlesGrid"),footerCopy:document.getElementById("footerCopy"),footerHint:document.getElementById("footerHint"),readerBackdrop:document.getElementById("readerBackdrop"),readerPanel:document.getElementById("readerPanel"),readerBackBtn:document.getElementById("readerBackBtn"),readerCloseBtn:document.getElementById("readerCloseBtn"),backLabel:document.getElementById("backLabel"),closeLabel:document.getElementById("closeLabel"),readerCategory:document.getElementById("readerCategory"),readerTitle:document.getElementById("readerTitle"),readerMeta:document.getElementById("readerMeta"),readerLead:document.getElementById("readerLead"),readerEditorNote:document.getElementById("readerEditorNote"),readerBody:document.getElementById("readerBody")};
+const CATEGORY_KEYS=["all","psychology","neurobiology","astrophysics","leisure"];
+function getFilteredArticles(){
+ let items=state.category==="all"?ARTICLES.slice():ARTICLES.filter(a=>a.category===state.category);
+ const q=state.query.trim().toLocaleLowerCase();
+ if(q)items=items.filter(a=>{const hay=[a.title?.en,a.title?.uk,a.summary?.en,a.summary?.uk,a.category,a.keywords,a.tags?.join(" "),...(a.paragraphs?.en||[]),...(a.paragraphs?.uk||[])].join(" ").toLocaleLowerCase();return hay.includes(q)});
+ if(state.favoritesOnly)items=items.filter(a=>FAVORITES.has(String(a.id)));
+ if(state.readingLimit)items=items.filter(a=>(Number(a.minutes)||1)<=state.readingLimit);
+ items.sort((a,b)=>{if(state.sort==="az")return String(a.title?.[state.lang]||"").localeCompare(String(b.title?.[state.lang]||""));const da=new Date(a.createdAt||a.rawDate||0).getTime()||0,db=new Date(b.createdAt||b.rawDate||0).getTime()||0;return state.sort==="oldest"?da-db:db-da});
+ return items;
+}
+function esc(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function toggleFavorite(id){const key=String(id);if(FAVORITES.has(key))FAVORITES.delete(key);else FAVORITES.add(key);localStorage.setItem("article-library-favorites",JSON.stringify([...FAVORITES]));renderGrid(false);}
+function coverFor(article){return article.cover||article.images?.[0]||"";}
+function renderNav(){const copy=UI_COPY[state.lang];el.categoryNav.innerHTML="";CATEGORY_KEYS.forEach(key=>{const count=key==="all"?ARTICLES.length:ARTICLES.filter(a=>a.category===key).length;const label=key==="all"?copy.allCategories:copy.categories[key];const btn=document.createElement("button");btn.type="button";btn.className="nav-pill";btn.dataset.category=key;btn.setAttribute("aria-pressed",String(state.category===key));btn.innerHTML=`<span>${label}</span><span class="pill-count">${count}</span>`;btn.addEventListener("click",()=>selectCategory(key));el.categoryNav.appendChild(btn)})}
+function renderGrid(animate=false){
+ const copy=UI_COPY[state.lang],items=getFilteredArticles();
+ el.sectionTitle.textContent=state.favoritesOnly?(state.lang==="uk"?"Обране":"Favorites"):(state.category==="all"?copy.allCategories:copy.categories[state.category]);
+ el.sectionMeta.textContent=copy.sectionMeta(items.length);
+ const applyCards=()=>{
+  el.articlesGrid.innerHTML="";
+  if(!items.length){el.articlesGrid.innerHTML=`<div class="empty-state">${state.lang==="uk"?"Нічого не знайдено. Спробуйте змінити пошуковий запит або фільтр.":"No articles found. Try another search or filter."}</div>`;return;}
+  items.forEach(article=>{
+   const card=document.createElement("article");card.className="article-card";card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label",`${article.title?.[state.lang]||"Article"} — ${copy.readCue}`);
+   const cover=coverFor(article);const bg=cover?`background-image:url('${esc(cover).replace(/\'/g,"%27")}')`:"";
+   const tags=(article.tags||String(article.keywords||"").split(/[;,]/).filter(Boolean)).slice(0,4);
+   card.innerHTML=`<div class="card-cover" style="${bg}"><span class="card-cover-label">${esc(copy.categories[article.category]||article.category||"Article")}</span></div><button class="favorite-btn" type="button" aria-label="${FAVORITES.has(String(article.id))?"Remove from favorites":"Add to favorites"}" aria-pressed="${FAVORITES.has(String(article.id))}">${FAVORITES.has(String(article.id))?"★":"☆"}</button><div class="card-content"><div class="card-top"><span class="card-cat">${esc(copy.categories[article.category]||article.category||"Article")}</span><span class="card-readtime">${copy.readTime(article.minutes||1)}</span></div><h3 class="card-title">${esc(article.title?.[state.lang]||article.title?.en||article.title?.uk||"")}</h3><p class="card-summary">${esc(article.summary?.[state.lang]||article.summary?.en||article.summary?.uk||"")}</p><div class="card-tags">${tags.map(t=>`<span class="card-tag">${esc(String(t).trim())}</span>`).join("")}</div><div class="card-footer"><span>${esc(article.author?.[state.lang]||article.author?.en||"Article Library")} · ${esc(article.date?.[state.lang]||article.date?.en||"")}</span><span class="read-cue">${copy.readCue} <span aria-hidden="true">→</span></span></div></div>`;
+   card.querySelector(".favorite-btn").addEventListener("click",e=>{e.stopPropagation();toggleFavorite(article.id)});
+   card.addEventListener("click",()=>openReader(article.id,card));card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openReader(article.id,card)}});
+   el.articlesGrid.appendChild(card);
+  });
+ };
+ if(!animate){applyCards();return;}el.articlesGrid.classList.add("is-switching");window.setTimeout(()=>{applyCards();el.articlesGrid.classList.remove("is-switching")},120);
+}
+function renderReader(){if(!state.activeArticleId)return;const article=ARTICLES.find(a=>a.id===state.activeArticleId);if(!article)return;const copy=UI_COPY[state.lang];
+  let adminActions=document.getElementById("readerAdminActions");
+  if(!adminActions){adminActions=document.createElement("div");adminActions.id="readerAdminActions";adminActions.className="reader-admin-actions";el.readerCloseBtn.parentNode.insertBefore(adminActions,el.readerCloseBtn);}
+  adminActions.innerHTML="";
+  if(currentSession && article.owner_id===currentSession.user.id){
+    const editBtn=document.createElement("button");editBtn.type="button";editBtn.textContent=state.lang==="uk"?"Редагувати":"Edit";editBtn.addEventListener("click",()=>startEditArticle(article.id));
+    const deleteBtn=document.createElement("button");deleteBtn.type="button";deleteBtn.className="danger";deleteBtn.textContent=state.lang==="uk"?"Видалити":"Delete";deleteBtn.addEventListener("click",()=>deleteArticle(article.id));
+    adminActions.append(editBtn,deleteBtn);
+  }
+  let readerCover=document.getElementById("readerCover");if(readerCover)readerCover.remove();const cover=coverFor(article);if(cover){readerCover=document.createElement("img");readerCover.id="readerCover";readerCover.className="reader-cover";readerCover.src=cover;readerCover.alt=article.title?.[state.lang]||"Article cover";el.readerCategory.parentNode.insertBefore(readerCover,el.readerCategory.nextSibling);}
+  let tagBox=document.getElementById("readerTags");if(tagBox)tagBox.remove();const tags=(article.tags||String(article.keywords||"").split(/[;,]/).filter(Boolean));if(tags.length){tagBox=document.createElement("div");tagBox.id="readerTags";tagBox.className="reader-tags";tagBox.innerHTML=tags.map(t=>`<span>${esc(String(t).trim())}</span>`).join("");el.readerLead.parentNode.insertBefore(tagBox,el.readerLead);}
+  el.backLabel.textContent=copy.back;el.closeLabel.textContent=copy.close;el.readerCategory.textContent=copy.categories[article.category]||article.category;el.readerTitle.textContent=article.title[state.lang]||article.title.en||article.title.uk;el.readerMeta.innerHTML=`<span>${article.author[state.lang]}</span><span>${article.date[state.lang]}</span><span>${copy.readTime(article.minutes)}</span>`;el.readerLead.textContent=article.summary[state.lang];el.readerEditorNote.innerHTML=`<strong>${copy.editorLabel}:</strong> ${article.editorNote[state.lang]}`;el.readerBody.innerHTML=article.paragraphs[state.lang].map(t=>`<p>${t}</p>`).join("");if(article.images&&article.images.length){const gallery=document.createElement("div");gallery.className="reader-gallery";article.images.forEach((src,i)=>{const img=document.createElement("img");img.src=src;img.alt=`Article illustration ${i+1}`;gallery.appendChild(img)});el.readerBody.appendChild(gallery)}}
+function syncChrome(){const copy=UI_COPY[state.lang];document.documentElement.lang=state.lang;el.brandTag.textContent=copy.brandTag;el.heroSubtitle.textContent=copy.heroSubtitle;el.footerCopy.textContent=copy.footerCopy;el.footerHint.textContent=copy.footerHint;document.getElementById("uploadHeading").textContent=copy.uploadHeading;document.getElementById("uploadIntro").textContent=copy.uploadIntro;document.getElementById("chooseImageLabel").textContent=copy.chooseImage;document.getElementById("saveImageArticle").textContent=copy.saveArticle;document.getElementById("newArticleTitle").placeholder=copy.titlePlaceholder;document.getElementById("recognizedArticleText").placeholder=copy.textPlaceholder;document.getElementById("librarySearch").placeholder=state.lang==="uk"?"Пошук статей, тем і тегів…":"Search articles, topics and tags…";document.getElementById("sortArticles").options[0].text=state.lang==="uk"?"Спочатку нові":"Newest first";document.getElementById("sortArticles").options[1].text=state.lang==="uk"?"Спочатку старі":"Oldest first";document.getElementById("sortArticles").options[2].text=state.lang==="uk"?"Назва А–Я":"Title A–Z";document.getElementById("einsteinQuote").textContent="Счастливый человек настолько доволен настоящим, что у него нет времени думать о будущем.";document.getElementById("quoteAuthor").textContent=state.lang==="uk"?"— Альберт Ейнштейн":"— Альберт Эйнштейн";const rl=document.getElementById("readingLimit");const readingLabels=state.lang==="uk"?["Будь-який час читання","До 5 хв","До 10 хв","До 15 хв","До 20 хв","До 30 хв","До 45 хв","До 60 хв"]:["Any reading time","Up to 5 min","Up to 10 min","Up to 15 min","Up to 20 min","Up to 30 min","Up to 45 min","Up to 60 min"];Array.from(rl.options).forEach((o,i)=>o.text=readingLabels[i]);document.getElementById("favoritesOnly").textContent=state.favoritesOnly?(state.lang==="uk"?"★ Обране":"★ Favorites"):(state.lang==="uk"?"☆ Обране":"☆ Favorites");document.querySelectorAll(".lang-btn").forEach(btn=>btn.setAttribute("aria-pressed",String(btn.dataset.lang===state.lang)))}
+function selectCategory(category){if(state.category===category)return;state.category=category;renderNav();renderGrid(true)}
+function openReader(articleId,triggerEl){state.activeArticleId=articleId;state.lastFocusedCard=triggerEl||null;renderReader();el.readerBackdrop.classList.add("is-open");el.readerPanel.scrollTop=0;document.body.style.overflow="hidden";el.readerCloseBtn.focus()}
+function closeReader(){if(!state.activeArticleId)return;state.activeArticleId=null;el.readerBackdrop.classList.remove("is-open");document.body.style.overflow="";if(state.lastFocusedCard&&typeof state.lastFocusedCard.focus==="function")state.lastFocusedCard.focus();state.lastFocusedCard=null}
+document.querySelectorAll(".lang-btn").forEach(btn=>btn.addEventListener("click",()=>{const nextLang=btn.dataset.lang;if(nextLang===state.lang)return;state.lang=nextLang;syncChrome();renderNav();renderGrid(true);renderReader()}));
+const searchInput=document.getElementById("librarySearch"),sortSelect=document.getElementById("sortArticles"),favoritesToggle=document.getElementById("favoritesOnly");
+searchInput.addEventListener("input",()=>{state.query=searchInput.value;renderGrid(true)});
+sortSelect.addEventListener("change",()=>{state.sort=sortSelect.value;renderGrid(true)});
+document.getElementById("readingLimit").addEventListener("change",e=>{state.readingLimit=Number(e.target.value)||0;renderGrid(true)});
+favoritesToggle.addEventListener("click",()=>{state.favoritesOnly=!state.favoritesOnly;favoritesToggle.setAttribute("aria-pressed",String(state.favoritesOnly));favoritesToggle.textContent=state.favoritesOnly?(state.lang==="uk"?"★ Обране":"★ Favorites"):(state.lang==="uk"?"☆ Обране":"☆ Favorites");renderGrid(true)});
+
+el.readerCloseBtn.addEventListener("click",closeReader);el.readerBackBtn.addEventListener("click",closeReader);
+el.readerBackdrop.addEventListener("click",event=>{if(event.target===el.readerBackdrop)closeReader()});
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&state.activeArticleId)closeReader()});
+
+const imageInput=document.getElementById("articleImageInput"),imagePreview=document.getElementById("articleImagePreview"),recognizedText=document.getElementById("recognizedArticleText"),uploadStatus=document.getElementById("imageUploadStatus");
+let selectedImages=[];
+function fileToCompressedDataUrl(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=reject;reader.onload=()=>{const img=new Image();img.onerror=reject;img.onload=()=>{const max=1400,scale=Math.min(1,max/Math.max(img.width,img.height));const canvas=document.createElement("canvas");canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL("image/jpeg",.78));};img.src=reader.result;};reader.readAsDataURL(file);});}
+imageInput.addEventListener("change",async()=>{const files=Array.from(imageInput.files||[]).filter(file=>file.type.startsWith("image/"));if(!files.length)return;uploadStatus.textContent=state.lang==="uk"?"Підготовка зображень…":"Preparing images…";imagePreview.innerHTML="";selectedImages=[];try{for(const file of files){const data=await fileToCompressedDataUrl(file);selectedImages.push(data);const thumb=document.createElement("img");thumb.className="gallery-thumb";thumb.src=data;thumb.alt="Selected article image";imagePreview.appendChild(thumb);}const first=files[0];uploadStatus.textContent=state.lang==="uk"?"Розпізнаю текст із першого зображення…":"Recognising text from the first image…";try{if(!window.Tesseract){await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";script.onload=resolve;script.onerror=reject;document.head.appendChild(script);});}const result=await Tesseract.recognize(first,"eng+ukr",{logger:m=>{if(m.status==="recognizing text")uploadStatus.textContent=(state.lang==="uk"?"Розпізнавання: ":"Recognising: ")+Math.round((m.progress||0)*100)+"%";}});recognizedText.value=(result.data.text||"").trim();}catch(ocrError){uploadStatus.textContent=state.lang==="uk"?"Фото додано. Текст можна ввести вручну.":"Images added. You can type the article text manually.";}if(recognizedText.value)uploadStatus.textContent=state.lang==="uk"?`Додано фото: ${selectedImages.length}. Перевірте розпізнаний текст.`:`${selectedImages.length} image(s) added. Review the recognised text.`;}catch(error){uploadStatus.textContent=state.lang==="uk"?"Не вдалося обробити фото. Спробуйте інші зображення.":"Could not process the images. Try different images.";}});
+const adminPanel=document.getElementById("adminPanel");
+const uploadStudio=document.getElementById("uploadStudio");
+const adminStatus=document.getElementById("adminStatus");
+const adminLoginFields=document.getElementById("adminLoginFields");
+const adminSignedIn=document.getElementById("adminSignedIn");
+function setAdminUI(session){
+  currentSession=session;
+  const signedIn=!!session;
+  uploadStudio.hidden=!signedIn;
+  adminLoginFields.hidden=signedIn;
+  adminSignedIn.hidden=!signedIn;
+  document.getElementById("adminHeading").textContent=signedIn?"Administrator":"Administrator access";
+  document.getElementById("adminSignedInLabel").textContent=signedIn?("Signed in: "+(session.user.email||"administrator")):"";
+  adminStatus.textContent=signedIn?"You can now add articles to the public library.":"Only the library owner can add articles.";
+}
+function rowToArticle(row){
+  let data={};
+  try{data=JSON.parse(row.body||"{}")}catch(e){data={}}
+  const title=data.title||{en:row.title||"",uk:row.title||""};
+  const paragraphs=data.paragraphs||{en:[row.description||""],uk:[row.description||""]};
+  const summary=data.summary||{en:row.description||"",uk:row.description||""};
+  const date=data.date||{en:new Date(row.created_at).toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"}),uk:new Date(row.created_at).toLocaleDateString("uk-UA",{year:"numeric",month:"long",day:"numeric"})};
+  return {id:row.id,owner_id:row.owner_id,category:row.category||"leisure",minutes:data.minutes||1,createdAt:row.created_at,rawDate:row.created_at,keywords:row.keywords||data.keywords||"",tags:data.tags||[],cover:data.cover||data.coverImage||((data.images||[])[0]||""),date,author:data.author||{en:"Article Library",uk:"Article Library"},title,summary,editorNote:data.editorNote||{en:"",uk:""},paragraphs,images:data.images||[]};
+}
+async function loadCloudArticles(){
+  const {data,error}=await supabase.from("articles").select("id,owner_id,title,category,description,keywords,body,draft,created_at").eq("draft",false).order("created_at",{ascending:false});
+  if(error) throw error;
+  ARTICLES=(data||[]).map(rowToArticle);
+  renderNav();renderGrid(false);
+}
+function getOwnedImagePaths(article){
+  if(!article || !currentSession)return [];
+  return (article.images||[]).map(url=>{
+    const marker="/article-images/",at=String(url).indexOf(marker);
+    if(at<0)return null;
+    const path=decodeURIComponent(String(url).slice(at+marker.length).split(/[?#]/)[0]);
+    return path.startsWith(currentSession.user.id+"/")?path:null;
+  }).filter(Boolean);
+}
+async function startEditArticle(articleId){
+  const article=ARTICLES.find(a=>a.id===articleId);
+  if(!article || !currentSession || article.owner_id!==currentSession.user.id)return;
+  editingArticleId=articleId;
+  document.getElementById("newArticleTitle").value=article.title.en||article.title.uk||"";
+  recognizedText.value=(article.paragraphs.en||article.paragraphs.uk||[]).join("\n\n");
+  document.getElementById("newArticleCategory").value=article.category;
+  selectedImages=[];imagePreview.innerHTML="";imageInput.value="";
+  document.getElementById("saveImageArticle").textContent=state.lang==="uk"?"Зберегти зміни":"Save changes";
+  uploadStatus.textContent=state.lang==="uk"?"Режим редагування: можна змінити назву, категорію та текст. Якщо фото не вибирати, старі збережуться.":"Editing mode: change the title, category and text. Existing images stay unless you choose new ones.";
+  closeReader();document.getElementById("uploadStudio").scrollIntoView({behavior:"smooth",block:"center"});
+}
+async function deleteArticle(articleId){
+  const article=ARTICLES.find(a=>a.id===articleId);
+  if(!article || !currentSession || article.owner_id!==currentSession.user.id)return;
+  const confirmed=window.confirm(state.lang==="uk"?"Видалити цю статтю з бібліотеки? Цю дію не можна скасувати.":"Delete this article from the library? This cannot be undone.");
+  if(!confirmed)return;
+  adminStatus.textContent=state.lang==="uk"?"Видалення статті…":"Deleting article…";
+  const {error}=await supabase.from("articles").delete().eq("id",articleId).eq("owner_id",currentSession.user.id);
+  if(error){adminStatus.textContent="Delete failed: "+error.message;return;}
+  const imagePaths=getOwnedImagePaths(article);if(imagePaths.length){const {error:imageError}=await supabase.storage.from("article-images").remove(imagePaths);if(imageError)adminStatus.textContent="Article deleted; image cleanup needs attention: "+imageError.message;}
+  state.activeArticleId=null;el.readerBackdrop.classList.remove("is-open");document.body.style.overflow="";
+  await loadCloudArticles();adminStatus.textContent=state.lang==="uk"?"Статтю видалено.":"Article deleted.";
+}
+
+document.getElementById("adminLoginBtn").addEventListener("click",async()=>{
+  const email=document.getElementById("adminEmail").value.trim();
+  const password=document.getElementById("adminPassword").value;
+  if(!email||!password){adminStatus.textContent="Enter your administrator email and password.";return;}
+  adminStatus.textContent="Signing in…";
+  const {data,error}=await supabase.auth.signInWithPassword({email,password});
+  if(error){adminStatus.textContent="Sign-in failed: "+error.message;return;}
+  setAdminUI(data.session);
+});
+document.getElementById("adminLogoutBtn").addEventListener("click",async()=>{
+  const {error}=await supabase.auth.signOut();
+  if(error){adminStatus.textContent="Sign-out failed: "+error.message;return;}
+  setAdminUI(null);
+});
+supabase.auth.onAuthStateChange((_event,session)=>setAdminUI(session));
+
+document.getElementById("saveImageArticle").addEventListener("click",async()=>{
+  if(!currentSession){uploadStatus.textContent="Please sign in as the library owner first.";return;}
+  const title=document.getElementById("newArticleTitle").value.trim(),body=recognizedText.value.trim(),category=document.getElementById("newArticleCategory").value;
+  if(!title||!body){uploadStatus.textContent=state.lang==="uk"?"Додайте назву й текст статті.":"Add an article title and text first.";return;}
+  const paragraphs=body.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+  const today=new Date();
+  const enDate=today.toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});
+  const ukDate=today.toLocaleDateString("uk-UA",{year:"numeric",month:"long",day:"numeric"});
+  const articleId=editingArticleId||crypto.randomUUID();
+  const existingArticle=editingArticleId?ARTICLES.find(a=>a.id===editingArticleId):null;
+  const oldImagePaths=existingArticle?getOwnedImagePaths(existingArticle):[];
+  const imageUrls=existingArticle?[...(existingArticle.images||[])]:[];
+  uploadStatus.textContent=selectedImages.length?"Uploading images…":"Saving article…";
+  try{
+    if(selectedImages.length) imageUrls.length=0;
+    for(let i=0;i<selectedImages.length;i++){
+      const response=await fetch(selectedImages[i]);
+      const blob=await response.blob();
+      const path=`${currentSession.user.id}/${articleId}/${crypto.randomUUID()}.jpg`;
+      const {error:storageError}=await supabase.storage.from("article-images").upload(path,blob,{contentType:"image/jpeg",upsert:false});
+      if(storageError) throw storageError;
+      const {data:publicData}=supabase.storage.from("article-images").getPublicUrl(path);
+      imageUrls.push(publicData.publicUrl);
+    }
+    const articleData={
+      minutes:Math.max(1,Math.ceil(body.split(/\s+/).length/200)),
+      date:{en:enDate,uk:ukDate},
+      author:{en:"Your article",uk:"Ваша стаття"},
+      title:{en:title,uk:title},
+      summary:{en:paragraphs[0].slice(0,220),uk:paragraphs[0].slice(0,220)},
+      editorNote:{en:"Added by the library owner.",uk:"Додано власником бібліотеки."},
+      paragraphs:{en:paragraphs,uk:paragraphs},
+      images:imageUrls
+    };
+    const rowPayload={
+      title:title,category:category,description:paragraphs[0].slice(0,500),
+      body:JSON.stringify(articleData),draft:false
+    };
+    const result=editingArticleId
+      ? await supabase.from("articles").update(rowPayload).eq("id",articleId).eq("owner_id",currentSession.user.id)
+      : await supabase.from("articles").insert({...rowPayload,id:articleId,owner_id:currentSession.user.id,keywords:""});
+    if(result.error) throw result.error;
+    if(editingArticleId && selectedImages.length && oldImagePaths.length){const {error:cleanupError}=await supabase.storage.from("article-images").remove(oldImagePaths);if(cleanupError)uploadStatus.textContent="Article updated; old image cleanup needs attention: "+cleanupError.message;}
+    await loadCloudArticles();
+    document.getElementById("newArticleTitle").value="";
+    recognizedText.value="";
+    imageInput.value="";
+    imagePreview.innerHTML="";
+    selectedImages=[];editingArticleId=null;document.getElementById("saveImageArticle").textContent=UI_COPY[state.lang].saveArticle;
+    uploadStatus.textContent=state.lang==="uk"?"Статтю збережено в хмарній бібліотеці.":"Article saved to the cloud library.";
+  }catch(error){
+    uploadStatus.textContent="Could not save article: "+(error.message||"Unknown error");
+  }
+});
+
+
+// Brighter, larger white shooting stars crossing the distant background from varied directions.
+(function initComets(){
+ const canvas=document.getElementById("cometCanvas"),ctx=canvas&&canvas.getContext("2d");if(!ctx||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ let w=0,h=0,raf=0,stars=[];const dpr=Math.min(window.devicePixelRatio||1,2);
+ function makeStar(initial=false){
+  const edge=Math.floor(Math.random()*4);let x,y,vx,vy;
+  if(edge===0){x=Math.random()*w;y=initial?Math.random()*h:-80;vx=2.4+Math.random()*4.8;vy=2.8+Math.random()*5.2;}
+  else if(edge===1){x=initial?Math.random()*w:w+80;y=Math.random()*h;vx=-(2.8+Math.random()*5.2);vy=2+Math.random()*4.8;}
+  else if(edge===2){x=Math.random()*w;y=initial?Math.random()*h:h+80;vx=2+Math.random()*4.5;vy=-(2.5+Math.random()*4.5);}
+  else{x=initial?Math.random()*w:-80;y=Math.random()*h;vx=3+Math.random()*5;vy=1.2+Math.random()*3.8;}
+  const speed=Math.hypot(vx,vy);return{x,y,vx,vy,len:85+Math.random()*125,life:0,max:115+Math.random()*105,alpha:.62+Math.random()*.36,radius:1.9+Math.random()*1.6,speed};
+ }
+ function resize(){w=window.innerWidth;h=window.innerHeight;canvas.width=Math.floor(w*dpr);canvas.height=Math.floor(h*dpr);canvas.style.width=w+"px";canvas.style.height=h+"px";ctx.setTransform(dpr,0,0,dpr,0,0);stars=Array.from({length:Math.max(4,Math.min(8,Math.round(w/150)))}).map(()=>makeStar(true));}
+ function frame(){ctx.clearRect(0,0,w,h);for(let i=0;i<stars.length;i++){const s=stars[i];s.x+=s.vx;s.y+=s.vy;s.life++;const fade=Math.min(1,s.life/10,(s.max-s.life)/18);const a=Math.max(0,fade)*s.alpha;const tx=s.x-s.vx/s.speed*s.len,ty=s.y-s.vy/s.speed*s.len;const grad=ctx.createLinearGradient(tx,ty,s.x,s.y);grad.addColorStop(0,"rgba(255,255,255,0)");grad.addColorStop(.65,`rgba(255,255,255,${a*.45})`);grad.addColorStop(1,`rgba(255,255,255,${a})`);ctx.strokeStyle=grad;ctx.lineWidth=2.1+s.radius*.45;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(s.x,s.y);ctx.stroke();ctx.shadowColor="rgba(255,255,255,.95)";ctx.shadowBlur=12;ctx.fillStyle=`rgba(255,255,255,${a})`;ctx.beginPath();ctx.arc(s.x,s.y,s.radius,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;if(s.life>s.max||s.x>w+160||s.x<-160||s.y>h+160||s.y<-160)stars[i]=makeStar();}raf=requestAnimationFrame(frame);}
+ resize();window.addEventListener("resize",resize,{passive:true});frame();document.addEventListener("visibilitychange",()=>{if(document.hidden)cancelAnimationFrame(raf);else{cancelAnimationFrame(raf);frame()}});
+})();
+
+syncChrome();
+try{
+  const {data:{session}}=await supabase.auth.getSession();
+  setAdminUI(session);
+  await loadCloudArticles();
+}catch(error){
+  adminStatus.textContent="Cloud connection error: "+(error.message||"Check your Supabase settings.");
+  renderNav();renderGrid(false);
+}
+
+})();
+</script>
+</body>
+</html>
